@@ -1,0 +1,40 @@
+name: Update profile weather banner
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-banner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: python -m pip install Pillow
+
+      - name: Render current time and weather
+        run: python scripts/update_profile_banner.py
+
+      - name: Commit banner when updated
+        run: |
+          if git diff --quiet -- profile-banner.png; then
+            echo "Banner is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile-banner.png
+          git commit -m "Update live profile banner"
+          git push
+
