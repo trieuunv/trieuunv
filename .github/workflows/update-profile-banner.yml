@@ -28,13 +28,13 @@ jobs:
 
       - name: Commit banner when updated
         run: |
-          if git diff --quiet -- profile-banner.png; then
+          if git diff --quiet -- profile-banner.png README.md; then
             echo "Banner is already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile-banner.png
+          git add profile-banner.png README.md
           git commit -m "Update live profile banner"
           git push
 

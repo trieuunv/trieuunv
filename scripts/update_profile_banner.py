@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import json
 import math
+import re
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -151,7 +152,19 @@ def make_banner() -> None:
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, WIDTH - 1, HEIGHT - 1), radius=34, fill=255)
     image.putalpha(mask)
     image.save(OUTPUT, optimize=True)
-    print(f"Updated {OUTPUT.name}.")
+
+    # Version the image URL so GitHub refreshes its cached copy after each hourly update.
+    readme_path = ROOT / "README.md"
+    readme = readme_path.read_text(encoding="utf-8")
+    version = datetime.now(TIMEZONE).strftime("%Y%m%d%H")
+    readme = re.sub(
+        r'<img src="profile-banner.png(?:\?v=[^"]*)?"',
+        f'<img src="profile-banner.png?v={version}"',
+        readme,
+        count=1,
+    )
+    readme_path.write_text(readme, encoding="utf-8", newline="\n")
+    print(f"Updated {OUTPUT.name} and its cache key.")
 
 
 if __name__ == "__main__":
